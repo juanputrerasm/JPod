@@ -22,10 +22,25 @@ class PodEntryDescriberTest {
             "DATA\\LAGUNA.SI2|Track situation file (CommPatch 3+ engine)",
             "DATA\\LAGUNA.SIX|Track situation file (disabled)",
             "DATA\\LAGUNA.SIY|Track situation file (CommPatch 3+ engine, disabled)",
-            "DATA\\LAGUNA.TXV|Track version manifest",
+            "DATA\\LAGUNA.TXV|Track version manifest (format, race rules, UI bitmaps)",
+            "DATA\\TALL.SI3|Track situation file (track format version 6)",
+            "DATA\\TALL.SIZ|Track situation file (track format version 6, disabled)",
+            "WORLD\\DRAG1.CPX|Race rules (CP4 drag, Parallel or split checkpoint race)",
+            "Ghosts\\LAGUNA.gst|Time Attack ghost (CP4)",
+            "Tournaments\\SUMMER.trn|Tournament series preset (CP4)",
+            "TOURNEY\\TRI.TRN|Tournament definition file",
+            "SUMMER.TRN|Tournament definition file",
+            "Tournaments\\autosave.trs|Tournament season (CP4)",
+            "WORLD\\LAGUNA.WTR|Lake definitions (CP4)",
+            "WORLD\\LAGUNA.WFL|Waterfall definitions (CP4)",
+            "MODELS\\BRIDGE.SRF|Surface mesh materials (CP4)",
+            "DATA\\LAGUNA.CL0|Ground box face textures layer 0",
+            "DATA\\LAGUNA.RA0|Ground box height layer 0",
+            "DATA\\LAGUNA.RA1|Ground box height layer 1",
+            "DATA\\LAGUNA.LTE|Terrain lighting grid/Fog grid",
             "MODELS\\PALMFAN.SMF|3D model file (4x4 Evo C3DModel)",
             "ART\\PALMFAN.TIF|TIFF image",
-            "DATA\\PEAK.VEG|4x4 Evo vegetation placement",
+            "DATA\\PEAK.VEG|Vegetation placement (4x4 Evo text, or CP4 binary)",
             "DATA\\PEAK.WAT|4x4 Evo water material",
             "DATA\\PEAK.SDW|4x4 Evo shadow overlay grid",
             "DATA\\PEAK.RTD|4x4 Evo terrain auxiliary grid",
@@ -78,6 +93,7 @@ class PodEntryDescriberTest {
             "TRUCKS\\BIGFOOT.TRK|TRUCKS\\BIGFOOT.TRX",
             "LAGUNA.SIT|LAGUNA.SIX",
             "LAGUNA.SI2|LAGUNA.SIY",
+            "DATA\\TALL.SI3|DATA\\TALL.SIZ",
     })
     void disablingSwapsTheExtensionAndEnablingPutsItBack(String enabled, String disabled) {
         assertEquals(disabled, PodEntryDisabling.disable(enabled));
@@ -99,5 +115,8 @@ class PodEntryDescriberTest {
     void theArchivesOwnCasingSurvivesTheRename() {
         assertEquals("trucks\\bigfoot.trx", PodEntryDisabling.disable("trucks\\bigfoot.trk"));
         assertEquals("trucks\\bigfoot.trk", PodEntryDisabling.enable("trucks\\bigfoot.trx"));
+        assertEquals("data\\tall.siz", PodEntryDisabling.disable("data\\tall.si3"));
+        assertEquals("data\\laguna.siy", PodEntryDisabling.disable("data\\laguna.si2"));
+        assertEquals("data\\laguna.si2", PodEntryDisabling.enable("data\\laguna.siy"));
     }
 }

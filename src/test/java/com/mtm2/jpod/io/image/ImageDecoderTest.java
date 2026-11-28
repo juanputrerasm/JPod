@@ -202,4 +202,21 @@ class ImageDecoderTest {
             assertTrue(RawImageDecoder.isTextFile(name), name);
         }
     }
+
+    @Test
+    void communityPatch4TextFormatsOpenAsTextAndTheirSizeIsNeverAnImage() {
+        for (String name : new String[] {"DATA\\TALL.SI3", "DATA\\TALL.SIZ", "Ghosts\\A.GST",
+                "Tournaments\\A.TRN", "Tournaments\\A.TRS", "MODELS\\A.SRF", "DATA\\A.TXV"}) {
+            assertTrue(RawImageDecoder.isTextFile(name), name);
+            assertTrue(RawImageDecoder.isTextPreview(name, "MTM2 Series 1.0\n".getBytes()), name);
+            assertFalse(RawImageDecoder.isRawImage(name), name);
+        }
+        assertFalse(RawImageDecoder.isTextFile("WORLD\\DRAG1.CPX"));
+    }
+
+    @Test
+    void aCommunityPatch4BinaryVegIsNotShownAsText() {
+        assertFalse(RawImageDecoder.isTextPreview("WORLD\\PEAK.VEG", "MVEG\1\0".getBytes()));
+        assertTrue(RawImageDecoder.isTextPreview("DATA\\PEAK.VEG", "[Tree]\n".getBytes()));
+    }
 }

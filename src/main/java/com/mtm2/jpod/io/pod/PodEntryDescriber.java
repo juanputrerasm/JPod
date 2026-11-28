@@ -29,12 +29,14 @@ public final class PodEntryDescriber {
             case "cl4" -> "Ground box face textures layer 4";
             case "cl5" -> "Ground box face textures layer 5";
             case "clr" -> "Terrain color layer";
+            case "cpx" -> "Race rules (CP4 drag, Parallel or split checkpoint race)";
             case "crs" -> "LVL auxiliary resource";
             case "def" -> "Object placement definition";
             case "dmo" -> "Demo manifest";
             case "gif" -> "GIF image";
             case "glt" -> "Glow/light table";
             case "grm" -> "Terrain geometry data";
+            case "gst" -> "Time Attack ghost (CP4)";
             case "fog" -> "Fog density/color index";
             case "jpeg", "jpg" -> "JPEG image";
             case "json" -> "JSON data";
@@ -61,15 +63,18 @@ public final class PodEntryDescriber {
             case "rtd" -> "4x4 Evo terrain auxiliary grid";
             case "smf" -> "3D model file (4x4 Evo C3DModel)";
             case "tif", "tiff" -> "TIFF image";
-            case "veg" -> "4x4 Evo vegetation placement";
+            case "veg" -> "Vegetation placement (4x4 Evo text, or CP4 binary)";
             case "wat" -> "4x4 Evo water material";
             case "sdw" -> "4x4 Evo shadow overlay grid";
             case "sit" -> "Track situation file";
             case "si2" -> "Track situation file (CommPatch 3+ engine)";
             case "six" -> "Track situation file (disabled)";
             case "siy" -> "Track situation file (CommPatch 3+ engine, disabled)";
-            case "txv" -> "Track version manifest";
+            case "si3" -> "Track situation file (track format version 6)";
+            case "siz" -> "Track situation file (track format version 6, disabled)";
+            case "txv" -> "Track version manifest (format, race rules, UI bitmaps)";
             case "smk" -> "Smacker video";
+            case "srf" -> "Surface mesh materials (CP4)";
             case "tga" -> HdArtMaps.annotate("Targa image", name);
             case "aai" -> "Anti Alias information";
             case "car" -> "CPR Vehicle definition file";
@@ -90,7 +95,10 @@ public final class PodEntryDescriber {
             case "trx" -> isDataSubfolderEntry(name)
                     ? "CPR track definition file (disabled)"
                     : "Truck definition file (disabled)";
-            case "trn" -> "Tournament definition file";
+            case "trn" -> isInFolder(name, "TOURNAMENTS")
+                    ? "Tournament series preset (CP4)"
+                    : "Tournament definition file";
+            case "trs" -> "Tournament season (CP4)";
             case "ttx" -> "CPR Race-track texture table";
             case "txx" -> "Traxx track file";
             case "txp" -> "Texture pattern library";
@@ -98,6 +106,8 @@ public final class PodEntryDescriber {
             case "tty" -> "Texture data";
             case "tvi" -> "TRI video info";
             case "wav" -> "Wave audio file";
+            case "wfl" -> "Waterfall definitions (CP4)";
+            case "wtr" -> "Lake definitions (CP4)";
             case "webp" -> "WebP image";
             case "lst" -> "Response list file";
             case "inf" -> "Info report";
@@ -137,17 +147,27 @@ public final class PodEntryDescriber {
 
     /**
      * True when the entry lives under a {@code DATA} folder, which is how a CPR track
-     * definition is told apart from an MTM truck definition. Only segments with a
-     * separator after them are folders, so the file name itself never matches.
+     * definition is told apart from an MTM truck definition.
      */
     private static boolean isDataSubfolderEntry(String entryName) {
+        return isInFolder(entryName, "DATA");
+    }
+
+    /**
+     * True when one of the entry's folders is named {@code folder}, ignoring case. A
+     * .TRN in {@code Tournaments\} is a Community Patch 4 series preset, one in
+     * {@code TOURNEY\} the original game's tournament. Only segments with a separator
+     * after them are folders, so the file name itself never matches.
+     */
+    private static boolean isInFolder(String entryName, String folder) {
         int start = 0;
+        int length = folder.length();
         for (int i = 0; i < entryName.length(); i++) {
             char c = entryName.charAt(i);
             if (c != '/' && c != '\\') {
                 continue;
             }
-            if (i - start == 4 && entryName.regionMatches(true, start, "DATA", 0, 4)) {
+            if (i - start == length && entryName.regionMatches(true, start, folder, 0, length)) {
                 return true;
             }
             start = i + 1;

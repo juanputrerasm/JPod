@@ -80,7 +80,8 @@ There is no POD3+ support.
   keeping the original archive name.
 - **Disable / Enable in Game** hides a track or truck from the game the way
   CommPatch 26 does, by renaming it to an extension the engine does not recognise:
-  `.trk` becomes `.trx`, `.sit` becomes `.six`, and `.si2` becomes `.siy`. Nothing
+  `.trk` becomes `.trx`, `.sit` becomes `.six`, `.si2` becomes `.siy`, and a track
+  format version 6 `.si3` becomes `.siz`. Nothing
   is deleted and nothing is re-encoded, so enabling puts the addon back exactly as
   it was. The context menu item only appears for a selection that has something to
   rename, and both commands are also in the Tools menu. Changing a track pod's
@@ -115,8 +116,29 @@ type-aware preview:
 | `.smf` | 4x4 Evolution 1 and 2 models, in the same viewer. |
 | `.tif` | 4x4 Evolution 2 palette-indexed TIFF, including the second sample it uses as an opacity plane. Other TIFFs go to ImageIO. |
 | `.bmp`, `.jpg`, ... | Standard images via `javax.imageio`. |
-| `.txt`, `.def`, `.nav`, `.lvl`, `.sit`, `.si2`, `.six`, `.siy`, `.trk`, `.trx`, `.txv`, `.lst`, `.ini`, `.cfg`, `.tex`, `.tnl`, `.ttx`, `.trn`, `.ndx`, `.veg`, `.wat` and other text formats | Scrollable monospaced text viewer. |
+| `.cpx` | Community Patch 4 race rules read out as text (see [Community Patch 4 formats](#community-patch-4-formats)). |
+| `.txt`, `.def`, `.nav`, `.lvl`, `.sit`, `.si2`, `.si3`, `.six`, `.siy`, `.siz`, `.trk`, `.trx`, `.txv`, `.lst`, `.ini`, `.cfg`, `.tex`, `.tnl`, `.ttx`, `.trn`, `.trs`, `.gst`, `.srf`, `.ndx`, `.veg`, `.wat` and other text formats | Scrollable monospaced text viewer. |
 | Anything else | Hex dump of the first 4096 bytes. |
+
+#### Community Patch 4 formats
+
+The Description column, the previews and Disable / Enable in Game follow the file
+formats of Community Patch 4 build 2.0.52.4, as its developer described them in notes
+for OpenMTM2 (he provided no source code; the byte layouts are OpenPhotex's):
+
+| Extension | Description | Preview |
+|---|---|---|
+| `.si3` / `.siz` | Track situation file (track format version 6), and its disabled form | Text |
+| `.txv` | Track version manifest (format, race rules, UI bitmaps) | Text |
+| `.cpx` | Race rules (`WORLD\<level>.CPX`, "MCPX" version 1) of a new-style drag, a Parallel race or a race with split checkpoints | Read out as text: mode, laps, time-out, wall penalty and re-arm, the checkpoint box table, the walls and the lead-in courses, and anything that cannot be read |
+| `.gst` | Time Attack ghost (`Ghosts\*.gst`, `MTM2GHOST 1`) | Text |
+| `.trn` | In a `Tournaments\` folder a series preset (`MTM2 Series 1.0`); anywhere else the original game's tournament | Text |
+| `.trs` | Tournament season (`autosave.trs` the running one) | Text |
+| `.wtr`, `.wfl` | Lake and waterfall definitions | Hex dump |
+| `.veg` | Vegetation placement: 4x4 Evo's text, or CP4's binary `MVEG` | Text, or the hex dump for `MVEG` |
+| `.srf` | Surface mesh materials | Text |
+
+None of these is mistaken for a RAW image by its size.
 
 #### 4x4 Evolution models
 `.smf` is 4x4 Evolution's static model format, a text `C3DModel` covering versions
@@ -378,6 +400,8 @@ src/main/java/com/mtm2/jpod/
 │   │   ├── SmfModelDecoder.java   4x4 Evo C3DModel
 │   │   ├── BinTextureResolver.java  Texture, normal map, palette and .opa lookup
 │   │   └── BinFrameResolver.java  Animated BIN frame lookup
+│   ├── track/
+│   │   └── CpxRaceRules.java      CP4 race rules (.CPX) read out for the preview
 │   ├── audio/
 │   │   ├── ModModule.java         ProTracker-family module parser
 │   │   └── ModRenderer.java       Tracker playback to 16-bit stereo PCM
@@ -407,6 +431,7 @@ src/test/java/com/mtm2/jpod/io/
 ├── image/                         Palette resolution, TGA, TIFF, RAW extras
 ├── model/ModelDecoderTest.java    BIN, animated BIN, SMF, texture lookup
 ├── audio/ModRendererTest.java     MOD parsing, timing, loops and seeking
+├── track/CpxRaceRulesTest.java    CP4 race rules read-out
 └── PodManifestParserTest.java     Response-file parsing
 ```
 

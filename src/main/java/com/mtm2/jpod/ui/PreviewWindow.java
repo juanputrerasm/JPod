@@ -6,6 +6,7 @@ import com.mtm2.jpod.io.image.TgaImageDecoder;
 import com.mtm2.jpod.io.image.TiffImageDecoder;
 import com.mtm2.jpod.io.model.SmfModelDecoder;
 import com.mtm2.jpod.io.pod.PodArchive;
+import com.mtm2.jpod.io.track.CpxRaceRules;
 
 import javax.imageio.ImageIO;
 import javax.swing.*;
@@ -34,8 +35,11 @@ import java.util.Locale;
  *   <tr><td>{@code .png}, {@code .tga}, {@code .tif}</td>
  *       <td>Alpha-preserving image over a transparency checkerboard.</td></tr>
  *   <tr><td>{@code .bmp}, {@code .jpg}, ...</td><td>Decoded by ImageIO.</td></tr>
+ *   <tr><td>{@code .cpx}</td><td>Community Patch 4 race rules read out as text: mode,
+ *       laps, time-out, checkpoint boxes, walls and lead-in courses.</td></tr>
  *   <tr><td>{@code .txt}, {@code .def}, {@code .lvl}, {@code .sit}, ...</td>
- *       <td>Scrollable plain-text viewer (ISO-8859-1).</td></tr>
+ *       <td>Scrollable plain-text viewer (ISO-8859-1). A Community Patch 4 binary
+ *           {@code .veg} goes to the hex dump.</td></tr>
  *   <tr><td>anything else</td><td>Hex dump of the first 4 096 bytes.</td></tr>
  * </table>
  */
@@ -110,8 +114,10 @@ public final class PreviewWindow extends JDialog {
             BufferedImage image = readImageQuietly(data);
             if (image != null) buildImagePanel(image, true);
             else buildMessage("Invalid PNG image.");
-        } else if (RawImageDecoder.isTextFile(upper)) {
-            buildTextPanel(data);
+        } else if (upper.endsWith(".CPX") && CpxRaceRules.isCpx(data)) {
+            buildTextPanel(CpxRaceRules.describe(data));
+        } else if (RawImageDecoder.isTextPreview(upper, data)) {
+            buildTextPanel(new String(data, StandardCharsets.ISO_8859_1));
         } else {
             // Not a format of ours; ImageIO may still know it, and if not, hex it is.
             BufferedImage image = readImageQuietly(data);
@@ -366,8 +372,8 @@ public final class PreviewWindow extends JDialog {
     // Text, images, hex
     // -------------------------------------------------------------------------
 
-    private void buildTextPanel(byte[] data) {
-        JTextArea area = new JTextArea(new String(data, StandardCharsets.ISO_8859_1));
+    private void buildTextPanel(String text) {
+        JTextArea area = new JTextArea(text);
         area.setEditable(false);
         area.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
         area.setCaretPosition(0);

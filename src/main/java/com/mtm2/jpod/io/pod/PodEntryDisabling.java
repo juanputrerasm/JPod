@@ -6,9 +6,9 @@ import java.util.Locale;
  * CommPatch 26 hides a track or truck from the game by renaming it to an extension
  * the engine does not recognise, and the engine passes over what it cannot read.
  *
- * <p>Nothing is deleted: {@code .TRK}, {@code .SIT} and {@code .SI2} become
- * {@code .TRX}, {@code .SIX} and {@code .SIY}, and renaming them back restores the
- * addon exactly as it was. Changing the status of a track pod can trigger the
+ * <p>Nothing is deleted: {@code .TRK}, {@code .SIT}, {@code .SI2} and {@code .SI3}
+ * become {@code .TRX}, {@code .SIX}, {@code .SIY} and {@code .SIZ}, and renaming them
+ * back restores the addon exactly as it was. Changing the status of a track pod can trigger the
  * multiplayer <em>Different Version</em> message, which is why this is a rename
  * rather than a removal.
  */
@@ -18,6 +18,7 @@ public final class PodEntryDisabling {
             {".TRK", ".TRX"},
             {".SIT", ".SIX"},
             {".SI2", ".SIY"},
+            {".SI3", ".SIZ"},
     };
 
     private PodEntryDisabling() {}
@@ -51,8 +52,9 @@ public final class PodEntryDisabling {
                 String to = enable ? pair[0] : pair[1];
                 // The archive's own casing is kept: a pod written in lower case stays
                 // that way, so the rename survives a round trip through the entry list
-                // unchanged in every other respect.
-                String replacement = Character.isLowerCase(entry.charAt(entry.length() - 1))
+                // unchanged in every other respect. The extension's first letter
+                // decides, since .SI2 and .SI3 end in a digit.
+                String replacement = Character.isLowerCase(entry.charAt(entry.length() - from.length() + 1))
                         ? to.toLowerCase(Locale.ROOT) : to;
                 return entry.substring(0, entry.length() - from.length()) + replacement;
             }

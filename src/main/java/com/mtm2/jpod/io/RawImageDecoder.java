@@ -251,10 +251,28 @@ public final class RawImageDecoder {
             ".MIC", ".JSON", ".CRS", ".DVP", ".GLT", ".PIT", ".LVO", ".LOC",
             ".DMO", ".LOG", ".CMD", ".CAR", ".200", ".400", ".480", ".ANI",
             ".KLP", ".SET", ".TTY", ".SI2", ".TXV", ".VEG", ".WAT",
+            // Community Patch 4: track format version 6 situations, Time Attack ghosts,
+            // tournament seasons and surface mesh materials are all plain text.
+            ".SI3", ".GST", ".TRS", ".SRF",
             // Disabled tracks and trucks keep their original text payload; only the
             // extension changes, so they stay readable in the preview.
-            ".SIX", ".SIY", ".TRX",
+            ".SIX", ".SIY", ".SIZ", ".TRX",
     };
+
+    /**
+     * {@code true} when the entry should open in the text viewer. The name decides,
+     * except for a .VEG: 4x4 Evolution's is text, Community Patch 4's is binary and
+     * starts with {@code MVEG}, so that one goes to the hex dump instead.
+     */
+    public static boolean isTextPreview(String name, byte[] data) {
+        if (!isTextFile(name)) {
+            return false;
+        }
+        boolean binaryVegetation = name.toUpperCase(java.util.Locale.ROOT).endsWith(".VEG")
+                && data != null && data.length >= 4
+                && data[0] == 'M' && data[1] == 'V' && data[2] == 'E' && data[3] == 'G';
+        return !binaryVegetation;
+    }
 
     /**
      * Loads the default Metal Crusher palette bundled as a package-relative
