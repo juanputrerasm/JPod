@@ -21,7 +21,13 @@ public final class BinModelDecoder {
     private static final int KEYFRAME64 = 65;
     private static final int MATERIAL2 = 66;
     private static final int MAX_CORNERS = 256;
-    private static final float UV_SCALE = 0xFF0000;
+    /**
+     * A UV is a 16.16 texel coordinate in a 256-texel square, whatever the texture's real size
+     * (Traxx shifts it down by 2 for a 64-pixel texture), so one texture is 2^24. A face may sit
+     * whole squares away from the first (kf2416's Masters of Metal trucks, v up to square 117) and
+     * the game wraps it back, so the coordinate is kept as stored and the renderer repeats it.
+     */
+    private static final float UV_SCALE = 0x1000000;
 
     private BinModelDecoder() {}
 

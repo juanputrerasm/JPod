@@ -589,7 +589,8 @@ public final class ModelRenderer {
                 normals[i * 3 + 1] = n[i * 3 + 2];
                 normals[i * 3 + 2] = -n[i * 3 + 1];
                 uvs[i * 2] = snapUv(t[i * 2], diffuse == null ? 0 : diffuse.width);
-                uvs[i * 2 + 1] = snapUv(t[i * 2 + 1], diffuse == null ? 0 : diffuse.height);
+                // V is stored flipped (BinModelDecoder): its texel is counted in the image's own rows.
+                uvs[i * 2 + 1] = 1 - snapUv(1 - t[i * 2 + 1], diffuse == null ? 0 : diffuse.height);
             }
             // A RAW with an .OPA merged in carries real alpha, so it must not also be
             // run through the colour-key cutout the MTM family needs.
@@ -597,16 +598,18 @@ public final class ModelRenderer {
             hasTextureAlpha = texture != null && texture.hasAlpha();
         }
 
-        /** Clamps a UV and moves it to the nearest texel centre, as KPod does. */
+        /**
+         * Moves a UV to the centre of the texel it falls in, as KPod does. It is not clamped: the
+         * texture repeats, as it does in the game, so a face whole squares away still finds its art.
+         */
         private static float snapUv(float value, int size) {
-            float clamped = Math.max(0, Math.min(1, value));
-            if (size <= 1) return clamped;
-            float texel = ((float) Math.floor(clamped * (size - 1)) + 0.5f) / size;
-            return Math.max(0.5f / size, Math.min(1 - 0.5f / size, texel));
+            if (!Float.isFinite(value)) return 0;
+            if (size <= 1) return value;
+            return ((float) Math.floor(value * size) + 0.5f) / size;
         }
     }
 
-    /** ARGB pixels with row 0 at the top, sampled with V running bottom-up. */
+    /** ARGB pixels with row 0 at the top, sampled with V running bottom-up and repeating both ways. */
     private static final class Texture {
         private final int width;
         private final int height;
@@ -622,9 +625,7 @@ public final class ModelRenderer {
             float x = u * width;
             float y = (1 - v) * height;
             if (!smooth) {
-                int ix = Math.max(0, Math.min(width - 1, (int) x));
-                int iy = Math.max(0, Math.min(height - 1, (int) y));
-                return pixels[iy * width + ix];
+                return at((int) Math.floor(x), (int) Math.floor(y));
             }
             x -= 0.5f;
             y -= 0.5f;
@@ -643,7 +644,7 @@ public final class ModelRenderer {
         }
 
         private int at(int x, int y) {
-            return pixels[Math.max(0, Math.min(height - 1, y)) * width + Math.max(0, Math.min(width - 1, x))];
+            return pixels[Math.floorMod(y, height) * width + Math.floorMod(x, width)];
         }
     }
 
