@@ -254,9 +254,11 @@ public final class RawImageDecoder {
             // Community Patch 4: track format version 6 situations, Time Attack ghosts,
             // tournament seasons and surface mesh materials are all plain text.
             ".SI3", ".GST", ".TRS", ".SRF",
+            // MTM2.2 destructible trucks: the same kind of text as a .TRK.
+            ".TR2",
             // Disabled tracks and trucks keep their original text payload; only the
             // extension changes, so they stay readable in the preview.
-            ".SIX", ".SIY", ".SIZ", ".TRX",
+            ".SIX", ".SIY", ".SIZ", ".TRX", ".TRY",
     };
 
     /**

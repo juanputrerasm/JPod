@@ -6,8 +6,8 @@ import java.util.Locale;
  * CommPatch 26 hides a track or truck from the game by renaming it to an extension
  * the engine does not recognise, and the engine passes over what it cannot read.
  *
- * <p>Nothing is deleted: {@code .TRK}, {@code .SIT}, {@code .SI2} and {@code .SI3}
- * become {@code .TRX}, {@code .SIX}, {@code .SIY} and {@code .SIZ}, and renaming them
+ * <p>Nothing is deleted: {@code .TRK}, {@code .TR2}, {@code .SIT}, {@code .SI2} and {@code .SI3}
+ * become {@code .TRX}, {@code .TRY}, {@code .SIX}, {@code .SIY} and {@code .SIZ}, and renaming them
  * back restores the addon exactly as it was. Changing the status of a track pod can trigger the
  * multiplayer <em>Different Version</em> message, which is why this is a rename
  * rather than a removal.
@@ -16,6 +16,7 @@ public final class PodEntryDisabling {
 
     private static final String[][] PAIRS = {
             {".TRK", ".TRX"},
+            {".TR2", ".TRY"},
             {".SIT", ".SIX"},
             {".SI2", ".SIY"},
             {".SI3", ".SIZ"},

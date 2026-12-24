@@ -80,7 +80,7 @@ There is no POD3+ support.
   keeping the original archive name.
 - **Disable / Enable in Game** hides a track or truck from the game the way
   CommPatch 26 does, by renaming it to an extension the engine does not recognise:
-  `.trk` becomes `.trx`, `.sit` becomes `.six`, `.si2` becomes `.siy`, and a track
+  `.trk` becomes `.trx`, `.tr2` becomes `.try`, `.sit` becomes `.six`, `.si2` becomes `.siy`, and a track
   format version 6 `.si3` becomes `.siz`. Nothing
   is deleted and nothing is re-encoded, so enabling puts the addon back exactly as
   it was. The context menu item only appears for a selection that has something to
@@ -117,8 +117,17 @@ type-aware preview:
 | `.tif` | 4x4 Evolution 2 palette-indexed TIFF, including the second sample it uses as an opacity plane. Other TIFFs go to ImageIO. |
 | `.bmp`, `.jpg`, ... | Standard images via `javax.imageio`. |
 | `.cpx` | Community Patch 4 race rules read out as text (see [Community Patch 4 formats](#community-patch-4-formats)). |
-| `.txt`, `.def`, `.nav`, `.lvl`, `.sit`, `.si2`, `.si3`, `.six`, `.siy`, `.siz`, `.trk`, `.trx`, `.txv`, `.lst`, `.ini`, `.cfg`, `.tex`, `.tnl`, `.ttx`, `.trn`, `.trs`, `.gst`, `.srf`, `.ndx`, `.veg`, `.wat` and other text formats | Scrollable monospaced text viewer. |
+| `.txt`, `.def`, `.nav`, `.lvl`, `.sit`, `.si2`, `.si3`, `.six`, `.siy`, `.siz`, `.trk`, `.trx`, `.tr2`, `.try`, `.txv`, `.lst`, `.ini`, `.cfg`, `.tex`, `.tnl`, `.ttx`, `.trn`, `.trs`, `.gst`, `.srf`, `.ndx`, `.veg`, `.wat` and other text formats | Scrollable monospaced text viewer. |
 | Anything else | Hex dump of the first 4096 bytes. |
+
+#### MTM2.2 destructible trucks
+
+`.tr2` is the truck manifest of the open
+[destructible trucks specification](https://openmtm2.github.io/proposals/destructible-trucks-tr2),
+which OpenMTM2 and OpenMetalCrush read: a `.trk` whose body comes apart, with its own
+engine sounds and flags. It is described, shown as text and disabled like a `.trk`. A
+POD may hold both under one name, the `.trk` for games that do not read `.tr2`; a game
+that does lists only the `.tr2`, so disable both to hide the truck everywhere.
 
 #### Community Patch 4 formats
 

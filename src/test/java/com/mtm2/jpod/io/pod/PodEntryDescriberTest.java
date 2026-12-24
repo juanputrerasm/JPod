@@ -46,6 +46,8 @@ class PodEntryDescriberTest {
             "DATA\\PEAK.RTD|4x4 Evo terrain auxiliary grid",
             "TRUCKS\\BIGFOOT.TRK|Truck definition file",
             "DATA\\LAGUNA.TRK|CPR track definition file",
+            "TRUCK\\TDESTR21.TR2|Destructible truck definition file (MTM2.2)",
+            "TRUCK\\TDESTR21.TRY|Destructible truck definition file (MTM2.2, disabled)",
             "TRUCKS\\BIGFOOT.TRX|Truck definition file (disabled)",
             "DATA\\LAGUNA.TRX|CPR track definition file (disabled)",
             "ART\\ROCK_N.TGA|Targa image (normal map)",
@@ -91,6 +93,8 @@ class PodEntryDescriberTest {
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
             "TRUCKS\\BIGFOOT.TRK|TRUCKS\\BIGFOOT.TRX",
+            "TRUCK\\TDESTR21.TR2|TRUCK\\TDESTR21.TRY",
+            "truck\\big.tr2|truck\\big.try",
             "LAGUNA.SIT|LAGUNA.SIX",
             "LAGUNA.SI2|LAGUNA.SIY",
             "DATA\\TALL.SI3|DATA\\TALL.SIZ",

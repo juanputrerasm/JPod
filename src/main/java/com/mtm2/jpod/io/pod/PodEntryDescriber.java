@@ -91,6 +91,8 @@ public final class PodEntryDescriber {
             case "480" -> "640x480 cockpit data";
             case "tex" -> "Texture manifest";
             case "tnl" -> "Tunnel definition file";
+            case "tr2" -> "Destructible truck definition file (MTM2.2)";
+            case "try" -> "Destructible truck definition file (MTM2.2, disabled)";
             case "trk" -> isDataSubfolderEntry(name) ? "CPR track definition file" : "Truck definition file";
             case "trx" -> isDataSubfolderEntry(name)
                     ? "CPR track definition file (disabled)"
